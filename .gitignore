@@ -1,0 +1,6 @@
+.env
+*.out
+*.tripinfo.xml
+*.summary.xml
+__pycache__/
+*.pyc
