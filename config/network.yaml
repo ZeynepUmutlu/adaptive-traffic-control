@@ -1,0 +1,8 @@
+network:
+  net_file: sim/milli_egemenlik_sade.net.xml
+  controlled_tls:
+    - cluster_1040766432_4834255427_4834550056_4834550057
+    - cluster_1040766687_618274137
+    - joinedS_3734498604_4834550051
+  uncontrolled_tls:
+    - cluster_1040765880_1040766380_4811029785_4811029787
