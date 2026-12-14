@@ -1,0 +1,62 @@
+<additional>
+  <tlLogic id="cluster_1040766432_4834255427_4834550056_4834550057" type="static" programID="ana_oncelikli" offset="0">
+    <phase duration="43" state="GGGggrrrrrGGGggrrrr"/>
+    <phase duration="6" state="yyyyyrrrrryyyyyrrrr"/>
+    <phase duration="23" state="rrrrrGGGggrrrrrGGrr"/>
+    <phase duration="6" state="rrrrryyyggrrrrryyrr"/>
+    <phase duration="6" state="rrrrrrrrGGrrrrrrrGG"/>
+    <phase duration="6" state="rrrrrrrryyrrrrrrryy"/>
+  </tlLogic>
+  <tlLogic id="cluster_1040766432_4834255427_4834550056_4834550057" type="static" programID="yan_oncelikli" offset="0">
+    <phase duration="23" state="GGGggrrrrrGGGggrrrr"/>
+    <phase duration="6" state="yyyyyrrrrryyyyyrrrr"/>
+    <phase duration="43" state="rrrrrGGGggrrrrrGGrr"/>
+    <phase duration="6" state="rrrrryyyggrrrrryyrr"/>
+    <phase duration="6" state="rrrrrrrrGGrrrrrrrGG"/>
+    <phase duration="6" state="rrrrrrrryyrrrrrrryy"/>
+  </tlLogic>
+  <tlLogic id="cluster_1040766432_4834255427_4834550056_4834550057" type="static" programID="normal" offset="0">
+    <phase duration="33" state="GGGggrrrrrGGGggrrrr"/>
+    <phase duration="6" state="yyyyyrrrrryyyyyrrrr"/>
+    <phase duration="33" state="rrrrrGGGggrrrrrGGrr"/>
+    <phase duration="6" state="rrrrryyyggrrrrryyrr"/>
+    <phase duration="6" state="rrrrrrrrGGrrrrrrrGG"/>
+    <phase duration="6" state="rrrrrrrryyrrrrrrryy"/>
+  </tlLogic>
+  <tlLogic id="cluster_1040766687_618274137" type="static" programID="ana_oncelikli" offset="0">
+    <phase duration="51" state="GGggGGGrrr"/>
+    <phase duration="6" state="yyyyyyyrrr"/>
+    <phase duration="27" state="rrrrrrrGGG"/>
+    <phase duration="6" state="rrrrrrryyy"/>
+  </tlLogic>
+  <tlLogic id="cluster_1040766687_618274137" type="static" programID="yan_oncelikli" offset="0">
+    <phase duration="27" state="GGggGGGrrr"/>
+    <phase duration="6" state="yyyyyyyrrr"/>
+    <phase duration="51" state="rrrrrrrGGG"/>
+    <phase duration="6" state="rrrrrrryyy"/>
+  </tlLogic>
+  <tlLogic id="cluster_1040766687_618274137" type="static" programID="normal" offset="0">
+    <phase duration="39" state="GGggGGGrrr"/>
+    <phase duration="6" state="yyyyyyyrrr"/>
+    <phase duration="39" state="rrrrrrrGGG"/>
+    <phase duration="6" state="rrrrrrryyy"/>
+  </tlLogic>
+  <tlLogic id="joinedS_3734498604_4834550051" type="static" programID="ana_oncelikli" offset="0">
+    <phase duration="27" state="rrGGGGGrrr"/>
+    <phase duration="6" state="rryyyyyrrr"/>
+    <phase duration="51" state="GGrrrrrGGG"/>
+    <phase duration="6" state="yyrrrrryyy"/>
+  </tlLogic>
+  <tlLogic id="joinedS_3734498604_4834550051" type="static" programID="yan_oncelikli" offset="0">
+    <phase duration="51" state="rrGGGGGrrr"/>
+    <phase duration="6" state="rryyyyyrrr"/>
+    <phase duration="27" state="GGrrrrrGGG"/>
+    <phase duration="6" state="yyrrrrryyy"/>
+  </tlLogic>
+  <tlLogic id="joinedS_3734498604_4834550051" type="static" programID="normal" offset="0">
+    <phase duration="39" state="rrGGGGGrrr"/>
+    <phase duration="6" state="rryyyyyrrr"/>
+    <phase duration="39" state="GGrrrrrGGG"/>
+    <phase duration="6" state="yyrrrrryyy"/>
+  </tlLogic>
+</additional>
