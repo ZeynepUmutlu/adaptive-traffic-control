@@ -1,5 +1,6 @@
 network:
   net_file: sim/milli_egemenlik_sade.net.xml
+  axis_deg: 40
   controlled_tls:
     - cluster_1040766432_4834255427_4834550056_4834550057
     - cluster_1040766687_618274137
