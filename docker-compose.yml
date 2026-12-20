@@ -105,6 +105,23 @@ services:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
 
+  test-data:
+    # Yalnizca test icin; "docker compose up" ile baslamaz.
+    # Kullanim: docker compose --profile test run --rm test-data
+    image: apache/kafka:${KAFKA_VERSION:-3.9.1}
+    profiles: ["test"]
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP: kafka:19092
+    volumes:
+      - ./config:/config:ro
+      - ./tools/test-data:/data:ro
+      - ./kafka/send-test-data.sh:/send-test-data.sh:ro
+    entrypoint: ["/bin/bash", "/send-test-data.sh"]
+    restart: "no"
+
 volumes:
   kafka-data:
   clickhouse-data:
