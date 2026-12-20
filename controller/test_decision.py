@@ -65,5 +65,24 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(r["yeni_plan"], "normal")
 
 
+class ExitQueueTests(unittest.TestCase):
+    def test_stays_while_queue_high_then_returns(self):
+        cfg = dict(CFG, exit={"doluluk": 0.45, "kuyruk_arac": 3, "consecutive_windows": 3})
+        c = IntersectionController(cfg)
+        for t in (15, 30, 45):
+            c.update(metric(t, "yuksek"))
+        for t in range(60, 300, 15):  # doluluk dusuk ama kuyruk hala yuksek
+            m = metric(t, "dusuk", occ=0.05)
+            m["kuyruk_arac"] = 5
+            self.assertIsNone(c.update(m))
+        self.assertEqual(c.plan, "ana_oncelikli")
+        change = None
+        for t in range(300, 400, 15):  # kuyruk de dusunce normale doner
+            m = metric(t, "dusuk", occ=0.05)
+            m["kuyruk_arac"] = 1
+            change = change or c.update(m)
+        self.assertEqual(change["yeni_plan"], "normal")
+
+
 if __name__ == "__main__":
     unittest.main()
