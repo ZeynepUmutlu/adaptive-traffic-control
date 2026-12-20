@@ -6,6 +6,7 @@ class IntersectionController:
         self.n = cfg["consecutive_high_windows"]
         self.exit_occ = cfg["exit"]["doluluk"]
         self.exit_n = cfg["exit"]["consecutive_windows"]
+        self.exit_q = cfg["exit"].get("kuyruk_arac")
         self.min_interval = cfg["min_control_interval_s"]
         self.plans = plans or {"normal": "normal", "ana": "ana_oncelikli", "yan": "yan_oncelikli"}
         self.plan = self.plans["normal"]
@@ -20,7 +21,8 @@ class IntersectionController:
         """m: pencere metrigi. Plan degisirse sozluk, degismezse None dondurur."""
         t = m["pencere_bitis"]
         self.high = self.high + 1 if m["yogunluk_duzeyi"] == "yuksek" else 0
-        self.low = self.low + 1 if m["doluluk"] < self.exit_occ else 0
+        q_ok = self.exit_q is None or m.get("kuyruk_arac", 0) < self.exit_q
+        self.low = self.low + 1 if (m["doluluk"] < self.exit_occ and q_ok) else 0
 
         target = None
         if self.high >= self.n:

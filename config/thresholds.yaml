@@ -1,10 +1,11 @@
 thresholds:
   window_s: 15
   levels:
-    doluluk: {orta: 0.30, yuksek: 0.60}
-    kuyruk_arac: {orta: 4, yuksek: 10}
+    doluluk: {orta: 0.10, yuksek: 0.30}
+    kuyruk_arac: {orta: 3, yuksek: 6}
   consecutive_high_windows: 3
   exit:
-    doluluk: 0.45
+    doluluk: 0.15
+    kuyruk_arac: 3
     consecutive_windows: 3
   min_control_interval_s: 90
