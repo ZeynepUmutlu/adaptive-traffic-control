@@ -5,6 +5,9 @@ import xml.etree.ElementTree as ET
 net_file, yaml_file, out_file = sys.argv[1:4]
 ANA_FACTOR, YAN_FACTOR = 1.3, 0.7
 MIN_GREEN, MAIN_GREEN = 8, 15
+# Oncelikli yonun kisa, korumali donus fazlari (sari icermeyen, MAIN_GREEN'den kisa yesil fazlar)
+# bu sureye uzatilir; eklenen sure ayni yonun ana fazlarindan dusulur, cevrim degismez.
+TURN_GREEN = 20
 
 
 def controlled_ids(path):
@@ -81,16 +84,42 @@ with open(out_file, "w", encoding="utf-8") as f:
         print(f"\n{tid}")
         for name, fa, fy in (("ana_oncelikli", ANA_FACTOR, YAN_FACTOR), ("yan_oncelikli", YAN_FACTOR, ANA_FACTOR), ("normal", 1.0, 1.0)):
             f.write(f'  <tlLogic id="{tid}" type="static" programID="{name}" offset="{offset}">\n')
-            total = 0
-            for i, (dur, state) in enumerate(phases):
-                cls = phase_class(state, links[tid])
+            favored = {"ana_oncelikli": "ana", "yan_oncelikli": "yan"}.get(name)
+            classes = [phase_class(state, links[tid]) for _, state in phases]
+            durs = []
+            for (dur, state), cls in zip(phases, classes):
                 new = dur
                 if cls and dur >= MAIN_GREEN:
                     new = max(MIN_GREEN, round(dur * (fa if cls == "ana" else fy)))
+                durs.append(new)
+            if favored:
+                turns = [i for i, ((dur, state), cls) in enumerate(zip(phases, classes))
+                         if cls == favored and dur < MAIN_GREEN and "y" not in state.lower()]
+                mains = [i for i, ((dur, _), cls) in enumerate(zip(phases, classes))
+                         if cls == favored and dur >= MAIN_GREEN]
+                extra = sum(max(0, TURN_GREEN - durs[i]) for i in turns)
+                room = sum(durs[i] - MIN_GREEN for i in mains)
+                if turns and mains and extra:
+                    extra = min(extra, room)
+                    give = extra
+                    for i in turns:
+                        add = min(TURN_GREEN - durs[i], give)
+                        durs[i] += add
+                        give -= add
+                    take = extra
+                    for k, i in enumerate(mains):
+                        cut = take if k == len(mains) - 1 else round(extra * (durs[i] - MIN_GREEN) / room)
+                        cut = min(cut, durs[i] - MIN_GREEN)
+                        durs[i] -= cut
+                        take -= cut
+            total = 0
+            for i, ((dur, state), cls, new) in enumerate(zip(phases, classes, durs)):
                 total += new
                 f.write(f'    <phase duration="{new:g}" state="{state}"/>\n')
                 if name == "normal":
                     print(f"  faz {i}: {dur:g} sn, {cls or 'sari/kirmizi'}")
+                elif new != dur:
+                    print(f"  {name} faz {i}: {dur:g} -> {new:g} sn")
             f.write("  </tlLogic>\n")
             print(f"  {name}: cevrim {total:g} sn")
     f.write("</additional>\n")

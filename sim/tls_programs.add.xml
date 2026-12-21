@@ -10,9 +10,9 @@
   <tlLogic id="cluster_1040766432_4834255427_4834550056_4834550057" type="static" programID="yan_oncelikli" offset="0">
     <phase duration="23" state="GGGggrrrrrGGGggrrrr"/>
     <phase duration="6" state="yyyyyrrrrryyyyyrrrr"/>
-    <phase duration="43" state="rrrrrGGGggrrrrrGGrr"/>
+    <phase duration="29" state="rrrrrGGGggrrrrrGGrr"/>
     <phase duration="6" state="rrrrryyyggrrrrryyrr"/>
-    <phase duration="6" state="rrrrrrrrGGrrrrrrrGG"/>
+    <phase duration="20" state="rrrrrrrrGGrrrrrrrGG"/>
     <phase duration="6" state="rrrrrrrryyrrrrrrryy"/>
   </tlLogic>
   <tlLogic id="cluster_1040766432_4834255427_4834550056_4834550057" type="static" programID="normal" offset="0">
