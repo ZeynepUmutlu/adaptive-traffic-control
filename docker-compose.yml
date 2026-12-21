@@ -105,6 +105,24 @@ services:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
 
+  spark:
+    # trafik-ham -> 15 sn pencere metrikleri -> trafik-metrikleri (karar vermez)
+    build: ./spark
+    image: adaptive-traffic/spark:local
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+      SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-1g}
+      SPARK_CORES: ${SPARK_CORES:-2}
+      SPARK_TRIGGER: ${SPARK_TRIGGER:-1 second}
+      STATE_IDLE_TIMEOUT_S: ${STATE_IDLE_TIMEOUT_S:-30}
+      STARTING_OFFSETS: ${SPARK_STARTING_OFFSETS:-latest}
+    volumes:
+      - ./config:/app/config:ro
+    restart: unless-stopped
+
   test-data:
     # Yalnizca test icin; "docker compose up" ile baslamaz.
     # Kullanim: docker compose --profile test run --rm test-data
@@ -115,6 +133,9 @@ services:
         condition: service_completed_successfully
     environment:
       KAFKA_BOOTSTRAP: kafka:19092
+      # Ornek: -e ONLY=raw yalnizca trafik-ham gonderir (Spark testi), -e RUN_ID=... kosu adini degistirir
+      ONLY: ${ONLY:-}
+      RUN_ID: ${RUN_ID:-TEST_S2_fixed_s11}
     volumes:
       - ./config:/config:ro
       - ./tools/test-data:/data:ro
