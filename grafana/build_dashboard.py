@@ -133,8 +133,8 @@ SELECT
   round(sim_sure_s) AS sim_sure_s,
   kayit,
   round(kayit_per_sn, 1) AS kayit_sn,
-  toUnixTimestamp64Milli(toDateTime64(baslangic, 3)) - 30000 AS bas_ms,
-  toUnixTimestamp64Milli(toDateTime64(bitis, 3)) + 30000 AS bit_ms
+  toString(toUnixTimestamp64Milli(toDateTime64(baslangic, 3)) - 30000) AS bas_ms,
+  toString(toUnixTimestamp64Milli(toDateTime64(bitis, 3)) + 30000) AS bit_ms
 FROM kosular
 ORDER BY baslangic DESC
 LIMIT 20""", "Son 20 koşu. run_id'ye tıklayınca pano o koşuya ve koşunun zaman aralığına geçer.",
@@ -145,7 +145,7 @@ LIMIT 20""", "Son 20 koşu. run_id'ye tıklayınca pano o koşuya ve koşunun za
         col_override("bit_ms", [{"id": "custom.hidden", "value": True}]),
         col_override("baslangic", [display("Başlangıç")]),
         col_override("bitis", [display("Bitiş")]),
-        col_override("sim_sure_s", [display("Sim. süre"), {"id": "unit", "value": "s"}]),
+        col_override("sim_sure_s", [display("Sim. süre"), {"id": "unit", "value": "suffix: s"}]),
         col_override("kayit", [display("Kayıt")]),
         col_override("kayit_sn", [display("Kayıt/sn")]),
     ], options={"showHeader": True, "cellHeight": "sm"}))
@@ -154,7 +154,7 @@ y += 5
 # --- Anlik durum + gecikme ----------------------------------------------------------------------------
 panels.append(row("Anlık durum", y))
 y += 1
-panels.append(panel("table", "Kavşakların anlık durumu", (0, y, 14, 6), f"""
+panels.append(panel("table", "Kavşakların anlık durumu", (0, y, 12, 6), f"""
 SELECT
   {kname('m.kavsak_id')} AS kavsak,
   m.yogunluk, m.kuyruk, m.bekleme, m.hiz, m.doluluk,
@@ -194,21 +194,22 @@ ORDER BY kavsak""", f"Son {WINDOW_S} sn'lik pencere (Spark) ve SUMO'daki aktif s
                               {"id": "color", "value": {"mode": "thresholds"}}, cell_color()]),
     ], options={"showHeader": True, "cellHeight": "md"}))
 
-panels.append(panel("stat", "Uçtan uca gecikme (t3 − t0)", (14, y, 10, 6), f"""
+panels.append(panel("stat", "Uçtan uca gecikme (t3 − t0)", (12, y, 12, 6), f"""
 SELECT
   count() AS komut,
-  avg(gecikme_ms) AS ortalama,
-  quantile(0.95)(gecikme_ms) AS p95,
-  avg(spark_ms) AS spark,
-  avg(karar_ms) AS karar,
-  avg(uygulama_ms) AS uygulama
+  avg(gecikme_ms) / 1000 AS ortalama,
+  quantile(0.95)(gecikme_ms) / 1000 AS p95,
+  avg(spark_ms) / 1000 AS spark,
+  avg(karar_ms) / 1000 AS karar,
+  avg(uygulama_ms) / 1000 AS uygulama
 FROM gecikme
 WHERE {RUN}
 HAVING count() > 0""", "Ölçümün üretilmesinden (t0) ışığın SUMO'da değişmesine (t3) kadar geçen süre ve payları: "
                 "Spark penceresi (t1−t0), karar (t2−t1), uygulama (t3−t2). Yalnızca adaptif koşularda.",
-    unit="ms", decimals=0,
+    unit="s", decimals=2,
     overrides=[
-        col_override("komut", [display("Uygulanan komut"), {"id": "unit", "value": "none"}]),
+        col_override("komut", [display("Uygulanan komut"), {"id": "unit", "value": "none"},
+                               {"id": "decimals", "value": 0}]),
         col_override("ortalama", [display("Ortalama")]),
         col_override("p95", [display("p95")]),
         col_override("spark", [display("Spark payı")]),
@@ -216,7 +217,8 @@ HAVING count() > 0""", "Ölçümün üretilmesinden (t0) ışığın SUMO'da de�
         col_override("uygulama", [display("Uygulama payı")]),
     ], options={"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
                 "colorMode": "none", "graphMode": "none", "textMode": "value_and_name",
-                "orientation": "horizontal", "justifyMode": "auto"}))
+                "orientation": "vertical", "justifyMode": "center", "wideLayout": True,
+                "text": {"titleSize": 13, "valueSize": 26}}))
 y += 6
 
 # --- Plan ve yogunluk zaman cizelgeleri ------------------------------------------------------------------
@@ -268,7 +270,8 @@ ORDER BY zaman""", "Her plan değişikliği, gerekçesi ve uçtan uca gecikmesi.
         col_override("yon", [display("En yoğun yön")]),
         col_override("doluluk", [display("Doluluk"), {"id": "unit", "value": "percentunit"},
                                  {"id": "decimals", "value": 0}]),
-        col_override("sim_zamani", [display("Sim. zamanı"), {"id": "unit", "value": "s"}]),
+        col_override("sim_zamani", [display("Sim. zamanı"), {"id": "unit", "value": "suffix: s"},
+                                    {"id": "decimals", "value": 0}]),
         col_override("gecikme_ms", [display("Gecikme"), {"id": "unit", "value": "ms"}]),
     ], options={"showHeader": True, "cellHeight": "sm"}))
 y += 6

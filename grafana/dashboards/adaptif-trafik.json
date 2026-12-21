@@ -79,7 +79,7 @@
           "format": 1,
           "queryType": "table",
           "pluginVersion": "4.0.0",
-          "rawSql": "SELECT\n  run_id, mod, senaryo, seed,\n  baslangic, bitis,\n  round(sim_sure_s) AS sim_sure_s,\n  kayit,\n  round(kayit_per_sn, 1) AS kayit_sn,\n  toUnixTimestamp64Milli(toDateTime64(baslangic, 3)) - 30000 AS bas_ms,\n  toUnixTimestamp64Milli(toDateTime64(bitis, 3)) + 30000 AS bit_ms\nFROM kosular\nORDER BY baslangic DESC\nLIMIT 20",
+          "rawSql": "SELECT\n  run_id, mod, senaryo, seed,\n  baslangic, bitis,\n  round(sim_sure_s) AS sim_sure_s,\n  kayit,\n  round(kayit_per_sn, 1) AS kayit_sn,\n  toString(toUnixTimestamp64Milli(toDateTime64(baslangic, 3)) - 30000) AS bas_ms,\n  toString(toUnixTimestamp64Milli(toDateTime64(bitis, 3)) + 30000) AS bit_ms\nFROM kosular\nORDER BY baslangic DESC\nLIMIT 20",
           "refId": "A"
         }
       ],
@@ -167,7 +167,7 @@
               },
               {
                 "id": "unit",
-                "value": "s"
+                "value": "suffix: s"
               }
             ]
           },
@@ -227,7 +227,7 @@
       "gridPos": {
         "x": 0,
         "y": 6,
-        "w": 14,
+        "w": 12,
         "h": 6
       },
       "targets": [
@@ -450,9 +450,9 @@
         "uid": "clickhouse"
       },
       "gridPos": {
-        "x": 14,
+        "x": 12,
         "y": 6,
-        "w": 10,
+        "w": 12,
         "h": 6
       },
       "targets": [
@@ -465,14 +465,14 @@
           "format": 1,
           "queryType": "table",
           "pluginVersion": "4.0.0",
-          "rawSql": "SELECT\n  count() AS komut,\n  avg(gecikme_ms) AS ortalama,\n  quantile(0.95)(gecikme_ms) AS p95,\n  avg(spark_ms) AS spark,\n  avg(karar_ms) AS karar,\n  avg(uygulama_ms) AS uygulama\nFROM gecikme\nWHERE run_id = '${run_id}'\nHAVING count() > 0",
+          "rawSql": "SELECT\n  count() AS komut,\n  avg(gecikme_ms) / 1000 AS ortalama,\n  quantile(0.95)(gecikme_ms) / 1000 AS p95,\n  avg(spark_ms) / 1000 AS spark,\n  avg(karar_ms) / 1000 AS karar,\n  avg(uygulama_ms) / 1000 AS uygulama\nFROM gecikme\nWHERE run_id = '${run_id}'\nHAVING count() > 0",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "ms",
-          "decimals": 0
+          "unit": "s",
+          "decimals": 2
         },
         "overrides": [
           {
@@ -488,6 +488,10 @@
               {
                 "id": "unit",
                 "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
               }
             ]
           },
@@ -564,8 +568,13 @@
         "colorMode": "none",
         "graphMode": "none",
         "textMode": "value_and_name",
-        "orientation": "horizontal",
-        "justifyMode": "auto"
+        "orientation": "vertical",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 26
+        }
       }
     },
     {
@@ -984,7 +993,11 @@
               },
               {
                 "id": "unit",
-                "value": "s"
+                "value": "suffix: s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
               }
             ]
           },
