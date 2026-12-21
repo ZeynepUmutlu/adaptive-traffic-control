@@ -164,6 +164,12 @@ def main():
                         cw.writerow([sim_t, cmd["kavsak_id"], cmd.get("eski_plan"), cmd["yeni_plan"],
                                      t0, cmd.get("t1"), cmd.get("t2"), t3, (t3 - t0) if t0 else ""])
                         cf.flush()
+                        if topics.get("applied"):
+                            # Uctan uca gecikme (t3 - t0) ClickHouse 'gecikme' tablosuna bu mesajla gider
+                            producer.send(topics["applied"], key=cmd["kavsak_id"], value={
+                                "run_id": run_id, "kavsak_id": cmd["kavsak_id"], "sim_zamani": sim_t,
+                                "eski_plan": cmd.get("eski_plan"), "yeni_plan": cmd["yeni_plan"],
+                                "t0": t0, "t1": cmd.get("t1"), "t2": cmd.get("t2"), "t3": t3})
                         print(f"[sim] t={int(sim_t)} komut uygulandi: {cmd['kavsak_id'][-12:]} -> {cmd['yeni_plan']}")
             for t in tls_ids:
                 seq[t] += 1
