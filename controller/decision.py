@@ -8,6 +8,10 @@ class IntersectionController:
         self.exit_n = cfg["exit"]["consecutive_windows"]
         self.exit_q = cfg["exit"].get("kuyruk_arac")
         self.min_interval = cfg["min_control_interval_s"]
+        # ana <-> yan oncelik degisimi icin yonun ardisik kac pencere ayni kalmasi gerektigi
+        self.dir_n = cfg.get("direction_consecutive_windows", self.n)
+        self.dir = None
+        self.dir_streak = 0
         self.plans = plans or {"normal": "normal", "ana": "ana_oncelikli", "yan": "yan_oncelikli"}
         self.plan = self.plans["normal"]
         self.high = 0
@@ -21,12 +25,19 @@ class IntersectionController:
         """m: pencere metrigi. Plan degisirse sozluk, degismezse None dondurur."""
         t = m["pencere_bitis"]
         self.high = self.high + 1 if m["yogunluk_duzeyi"] == "yuksek" else 0
+        d = m.get("en_yogun_yon")
+        self.dir_streak = self.dir_streak + 1 if d == self.dir else 1
+        self.dir = d
         q_ok = self.exit_q is None or m.get("kuyruk_arac", 0) < self.exit_q
         self.low = self.low + 1 if (m["doluluk"] < self.exit_occ and q_ok) else 0
 
         target = None
         if self.high >= self.n:
-            target = self.plans["yan"] if m.get("en_yogun_yon") == "yan" else self.plans["ana"]
+            target = self.plans["yan"] if d == "yan" else self.plans["ana"]
+            # Zaten bir oncelik planindayken yon degisimi tek pencereyle degil,
+            # dir_n ardisik pencere ayni yon gorulurse uygulanir (ana <-> yan salinimini onler).
+            if self.plan != self.plans["normal"] and target != self.plan and self.dir_streak < self.dir_n:
+                target = None
         elif self.plan != self.plans["normal"] and self.low >= self.exit_n:
             target = self.plans["normal"]
 
@@ -42,5 +53,6 @@ class IntersectionController:
                 "doluluk": m["doluluk"],
                 "ardisik_yuksek": self.high,
                 "ardisik_dusuk": self.low,
+                "ardisik_ayni_yon": self.dir_streak,
             },
         }

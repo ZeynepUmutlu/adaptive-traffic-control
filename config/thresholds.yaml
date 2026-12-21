@@ -4,6 +4,8 @@ thresholds:
     doluluk: {orta: 0.10, yuksek: 0.30}
     kuyruk_arac: {orta: 3, yuksek: 6}
   consecutive_high_windows: 3
+  # oncelik planlari arasinda (ana <-> yan) gecis icin yonun ardisik ayni kalacagi pencere sayisi
+  direction_consecutive_windows: 4
   exit:
     doluluk: 0.15
     kuyruk_arac: 3

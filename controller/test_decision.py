@@ -83,6 +83,26 @@ class ExitQueueTests(unittest.TestCase):
             change = change or c.update(m)
         self.assertEqual(change["yeni_plan"], "normal")
 
+    def test_single_window_direction_flip_keeps_plan(self):
+        c = IntersectionController(dict(CFG, direction_consecutive_windows=4, min_control_interval_s=0))
+        for t in (15, 30):
+            c.update(metric(t, "yuksek", yon="yan"))
+        self.assertEqual(c.update(metric(45, "yuksek", yon="yan"))["yeni_plan"], "yan_oncelikli")
+        # tek pencerelik ana cikisi plani degistirmez
+        self.assertIsNone(c.update(metric(60, "yuksek", yon="ana")))
+        self.assertIsNone(c.update(metric(75, "yuksek", yon="yan")))
+        self.assertEqual(c.plan, "yan_oncelikli")
+
+    def test_sustained_direction_change_switches_plan(self):
+        c = IntersectionController(dict(CFG, direction_consecutive_windows=4, min_control_interval_s=0))
+        for t in (15, 30, 45):
+            c.update(metric(t, "yuksek", yon="yan"))
+        self.assertEqual(c.plan, "yan_oncelikli")
+        for t in (60, 75, 90):
+            self.assertIsNone(c.update(metric(t, "yuksek", yon="ana")))
+        r = c.update(metric(105, "yuksek", yon="ana"))
+        self.assertEqual((r["eski_plan"], r["yeni_plan"]), ("yan_oncelikli", "ana_oncelikli"))
+
 
 if __name__ == "__main__":
     unittest.main()
