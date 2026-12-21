@@ -121,7 +121,54 @@ services:
       STARTING_OFFSETS: ${SPARK_STARTING_OFFSETS:-latest}
     volumes:
       - ./config:/app/config:ro
+    healthcheck:
+      # metrics_job.py sorgu basladiginda /tmp/spark-ready dosyasini yazar
+      test: ["CMD-SHELL", "test -f /tmp/spark-ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 20s
     restart: unless-stopped
+
+  controller:
+    # trafik-metrikleri -> esik karari -> sinyal-komutlari (yalnizca adaptif kosularda komut uretir)
+    build: ./controller
+    image: adaptive-traffic/controller:local
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    volumes:
+      - ./controller:/app/controller:ro
+      - ./config:/app/config:ro
+    restart: unless-stopped
+
+  sim-runner:
+    # SUMO + TraCI: trafik-ham'a yazar, adaptif modda sinyal-komutlari'ni uygular.
+    # "docker compose up" bir demo kosusu baslatir; deney matrisi icin:
+    #   docker compose run --rm sim-runner python experiments/run_all.py adaptive
+    build: ./producer
+    image: adaptive-traffic/sim-runner:local
+    depends_on:
+      spark:
+        condition: service_healthy
+      controller:
+        condition: service_started
+      clickhouse:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    volumes:
+      - ./config:/app/config:ro
+      - ./sim:/app/sim:ro
+      - ./producer:/app/producer:ro
+      - ./experiments:/app/experiments
+      - ./out:/app/out
+    command: ["python", "producer/sim_runner.py",
+              "--scenario", "${DEMO_SCENARIO:-S2}", "--seed", "${DEMO_SEED:-11}",
+              "--mode", "${DEMO_MODE:-adaptive}", "--speed", "${SIM_SPEED:-5}"]
+    restart: "no"
 
   test-data:
     # Yalnizca test icin; "docker compose up" ile baslamaz.
