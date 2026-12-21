@@ -245,7 +245,11 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "custom": {
+            "minWidth": 50
+          }
+        },
         "overrides": [
           {
             "matcher": {
@@ -256,6 +260,10 @@
               {
                 "id": "displayName",
                 "value": "Kavşak"
+              },
+              {
+                "id": "custom.width",
+                "value": 60
               }
             ]
           },
@@ -305,6 +313,10 @@
                 "value": {
                   "type": "color-background"
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 80
               }
             ]
           },
@@ -316,7 +328,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Kuyruk (araç)"
+                "value": "Kuyruk"
               },
               {
                 "id": "decimals",
@@ -332,7 +344,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ort. bekleme"
+                "value": "Bekleme"
               },
               {
                 "id": "unit",
@@ -352,7 +364,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ort. hız"
+                "value": "Hız"
               },
               {
                 "id": "unit",
@@ -430,6 +442,10 @@
                 "value": {
                   "type": "color-background"
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 120
               }
             ]
           }

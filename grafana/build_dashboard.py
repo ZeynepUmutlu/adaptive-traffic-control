@@ -180,19 +180,19 @@ LEFT JOIN
 ) AS h USING (kavsak_id)
 ORDER BY kavsak""", f"Son {WINDOW_S} sn'lik pencere (Spark) ve SUMO'daki aktif sinyal planı.",
     overrides=[
-        col_override("kavsak", [display("Kavşak")]),
+        col_override("kavsak", [display("Kavşak"), {"id": "custom.width", "value": 60}]),
         col_override("yogunluk", [display("Yoğunluk"), {"id": "mappings", "value": YOGUNLUK},
-                                  {"id": "color", "value": {"mode": "thresholds"}}, cell_color()]),
-        col_override("kuyruk", [display("Kuyruk (araç)"), {"id": "decimals", "value": 1}]),
-        col_override("bekleme", [display("Ort. bekleme"), {"id": "unit", "value": "s"},
+                                  {"id": "color", "value": {"mode": "thresholds"}}, cell_color(), {"id": "custom.width", "value": 80}]),
+        col_override("kuyruk", [display("Kuyruk"), {"id": "decimals", "value": 1}]),
+        col_override("bekleme", [display("Bekleme"), {"id": "unit", "value": "s"},
                                  {"id": "decimals", "value": 1}]),
-        col_override("hiz", [display("Ort. hız"), {"id": "unit", "value": "velocityms"},
+        col_override("hiz", [display("Hız"), {"id": "unit", "value": "velocityms"},
                              {"id": "decimals", "value": 1}]),
         col_override("doluluk", [display("Doluluk"), {"id": "unit", "value": "percentunit"},
                                  {"id": "decimals", "value": 0}]),
         col_override("plan", [display("Aktif plan"), {"id": "mappings", "value": PLAN},
-                              {"id": "color", "value": {"mode": "thresholds"}}, cell_color()]),
-    ], options={"showHeader": True, "cellHeight": "md"}))
+                              {"id": "color", "value": {"mode": "thresholds"}}, cell_color(), {"id": "custom.width", "value": 120}]),
+    ], options={"showHeader": True, "cellHeight": "md"}, custom={"minWidth": 50}))
 
 panels.append(panel("stat", "Uçtan uca gecikme (t3 − t0)", (12, y, 12, 6), f"""
 SELECT
