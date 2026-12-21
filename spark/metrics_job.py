@@ -204,7 +204,12 @@ class ProgressLogger(StreamingQueryListener):
         print(f"[spark] sorgu bitti: {event.id} {event.exception or ''}", flush=True)
 
 
+READY_FILE = os.environ.get("READY_FILE", "/tmp/spark-ready")
+
+
 def main():
+    if os.path.exists(READY_FILE):
+        os.remove(READY_FILE)
     topics = load_yaml("topics.yaml")["topics"]
     thresholds = load_yaml("thresholds.yaml")["thresholds"]
     bootstrap = os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
@@ -237,6 +242,8 @@ def main():
              .start())
     print(f"[spark] {topics['raw']} -> {topics['metrics']} | pencere={thresholds['window_s']} sn | "
           f"kafka={bootstrap}", flush=True)
+    with open(READY_FILE, "w") as f:  # compose healthcheck: sim runner ancak bundan sonra baslar
+        f.write(query.id)
     query.awaitTermination()
 
 
