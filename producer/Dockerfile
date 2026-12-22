@@ -8,7 +8,8 @@ RUN apt-get update \
 
 COPY requirements.txt /tmp/requirements.txt
 # SUMO surumu deneylerle ayni tutulur (sonuclarin tekrarlanabilmesi icin)
-RUN pip install --no-cache-dir -r /tmp/requirements.txt eclipse-sumo==1.29.0.1
+# matplotlib: experiments/plots.py rapor grafikleri icin
+RUN pip install --no-cache-dir -r /tmp/requirements.txt eclipse-sumo==1.29.0.1 matplotlib==3.9.2
 
 ENV SUMO_HOME=/usr/local/lib/python3.12/site-packages/sumo \
     PYTHONUNBUFFERED=1
