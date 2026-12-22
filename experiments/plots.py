@@ -200,14 +200,15 @@ def latency_figure():
     left = 0.0
     for key, lab, col in parts:
         v = statistics.mean(float(r[key]) for r in rows) / 1000
-        a2.barh([0], [v], left=left, color=col, height=0.5, label=lab, edgecolor="white", linewidth=2)
-        a2.annotate(f"{v * 1000:.0f} ms", (left + v / 2, 0.33), ha="center", va="bottom", fontsize=7.5, color=INK)
+        # Deger aciklama kutusunda: kucuk paylarin (or. 18 ms) etiketleri cubukta cakismasin
+        a2.barh([0], [v], left=left, color=col, height=0.5, label=f"{lab}: {v * 1000:.0f} ms",
+                edgecolor="white", linewidth=2)
         left += v
     a2.set_yticks([])
     a2.set_xlabel("ortalama süre (s)")
     a2.set_title(f"Gecikmenin bileşenleri (tüm komutlar, ort. {left:.2f} s)")
-    a2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.32), ncol=3, fontsize=7.5)
-    a2.set_ylim(-0.6, 0.8)
+    a2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=1, fontsize=8)
+    a2.set_ylim(-0.5, 0.5)
     a2.grid(axis="y", visible=False)
     fig.tight_layout()
     out = os.path.join(FIG, "gecikme.png")
