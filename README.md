@@ -128,3 +128,11 @@ PyYAML, matplotlib.
 - `kafka-init` hata verirse betik dosyalarının satır sonları LF olmalıdır (`.gitattributes` bunu zorunlu kılar).
 - Git Bash'te `docker exec` yol hatası: komutun başına `MSYS_NO_PATHCONV=1` ekleyin.
 - Portlar (9092, 8123, 3000) başka bir programca kullanılıyorsa o programı kapatın.
+
+## Ekran goruntuleri
+
+Grafana paneli (3 kavsagin anlik durumu, secili plan, kuyruk ve bekleme, kontrol degisiklikleri, gecikme):
+
+![Kavsaklar](docs/img/grafana_kavsaklar.png)
+![Kontrol degisiklikleri](docs/img/grafana_zaman_cizelgesi.png)
+![Gecikme](docs/img/grafana_gecikme.png)
