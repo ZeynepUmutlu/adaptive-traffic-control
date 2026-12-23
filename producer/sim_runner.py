@@ -200,7 +200,7 @@ def main():
     with open(os.path.join(out_dir, "meta.json"), "w", encoding="utf-8") as f:
         json.dump({"run_id": run_id, "senaryo": args.scenario, "mod": args.mode, "seed": args.seed,
                    "duration": duration, "mesaj": sent, "gercek_sure_s": round(real, 1),
-                   "tamamlandi": True}, f)
+                   "hiz": speed, "veri_hatti": not args.dry_run, "tamamlandi": True}, f)
     print(f"[sim] bitti: {sent} mesaj, {real:.1f} sn gercek sure, cikti: {out_dir}")
 
 

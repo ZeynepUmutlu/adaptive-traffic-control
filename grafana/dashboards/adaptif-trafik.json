@@ -1,0 +1,1448 @@
+{
+  "uid": "adaptif-trafik",
+  "title": "Adaptif Trafik Sinyal Kontrolü",
+  "description": "SUMO -> Kafka -> Spark -> karar servisi -> SUMO kapalı çevrimi. Üretici: grafana/build_dashboard.py",
+  "tags": [
+    "trafik",
+    "sumo",
+    "kafka",
+    "spark",
+    "clickhouse"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "schemaVersion": 39,
+  "version": 1,
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "run_id",
+        "label": "Koşu",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse"
+        },
+        "query": "SELECT run_id FROM kosular ORDER BY baslangic DESC",
+        "definition": "SELECT run_id FROM kosular ORDER BY baslangic DESC",
+        "refresh": 2,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {},
+        "options": [],
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Koşular (satıra tıkla: o koşuyu ve zaman aralığını aç)",
+      "description": "Son 20 koşu. run_id'ye tıklayınca pano o koşuya ve koşunun zaman aralığına geçer.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT\n  run_id, mod, senaryo, seed,\n  baslangic, bitis,\n  round(sim_sure_s) AS sim_sure_s,\n  kayit,\n  round(kayit_per_sn, 1) AS kayit_sn,\n  toString(toUnixTimestamp64Milli(toDateTime64(baslangic, 3)) - 30000) AS bas_ms,\n  toString(toUnixTimestamp64Milli(toDateTime64(bitis, 3)) + 30000) AS bit_ms\nFROM kosular\nORDER BY baslangic DESC\nLIMIT 20",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "run_id"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Bu koşuyu aç",
+                    "url": "/d/adaptif-trafik/adaptif-trafik?var-run_id=${__data.fields.run_id}&from=${__data.fields.bas_ms}&to=${__data.fields.bit_ms}"
+                  }
+                ]
+              },
+              {
+                "id": "displayName",
+                "value": "Koşu"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bas_ms"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bit_ms"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "baslangic"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Başlangıç"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bitis"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Bitiş"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sim_sure_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sim. süre"
+              },
+              {
+                "id": "unit",
+                "value": "suffix: s"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kayit"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kayıt"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kayit_sn"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kayıt/sn"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 2,
+      "type": "row",
+      "title": "Anlık durum",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Kavşakların anlık durumu",
+      "description": "Son 15 sn'lik pencere (Spark) ve SUMO'daki aktif sinyal planı.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT\n  transform(m.kavsak_id, ['cluster_1040766432_4834255427_4834550056_4834550057', 'cluster_1040766687_618274137', 'joinedS_3734498604_4834550051'], ['K1', 'K2', 'K3'], m.kavsak_id) AS kavsak,\n  m.yogunluk, m.kuyruk, m.bekleme, m.hiz, m.doluluk,\n  h.plan\nFROM\n(\n  SELECT kavsak_id,\n    argMax(yogunluk_duzeyi, pencere_bitis) AS yogunluk,\n    argMax(kuyruk_arac, pencere_bitis) AS kuyruk,\n    argMax(ort_bekleme_s, pencere_bitis) AS bekleme,\n    argMax(ort_hiz, pencere_bitis) AS hiz,\n    argMax(doluluk, pencere_bitis) AS doluluk\n  FROM metrikler FINAL\n  WHERE run_id = '${run_id}'\n  GROUP BY kavsak_id\n) AS m\nLEFT JOIN\n(\n  SELECT kavsak_id, argMax(aktif_plan, sim_zamani) AS plan\n  FROM ham_olcumler\n  WHERE run_id = '${run_id}'\n  GROUP BY kavsak_id\n) AS h USING (kavsak_id)\nORDER BY kavsak",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 50
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kavsak"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kavşak"
+              },
+              {
+                "id": "custom.width",
+                "value": 60
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "yogunluk"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Yoğunluk"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "dusuk": {
+                        "color": "green",
+                        "index": 0,
+                        "text": "düşük"
+                      },
+                      "orta": {
+                        "color": "yellow",
+                        "index": 1,
+                        "text": "orta"
+                      },
+                      "yuksek": {
+                        "color": "red",
+                        "index": 2,
+                        "text": "yüksek"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kuyruk"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kuyruk"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bekleme"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Bekleme"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "hiz"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hız"
+              },
+              {
+                "id": "unit",
+                "value": "velocityms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "doluluk"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Doluluk"
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "plan"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Aktif plan"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "normal": {
+                        "color": "blue",
+                        "index": 0,
+                        "text": "normal"
+                      },
+                      "ana_oncelikli": {
+                        "color": "purple",
+                        "index": 1,
+                        "text": "ana öncelikli"
+                      },
+                      "yan_oncelikli": {
+                        "color": "orange",
+                        "index": 2,
+                        "text": "yan öncelikli"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 120
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "md"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Uçtan uca gecikme (t3 − t0)",
+      "description": "Ölçümün üretilmesinden (t0) ışığın SUMO'da değişmesine (t3) kadar geçen süre ve payları: Spark penceresi (t1−t0), karar (t2−t1), uygulama (t3−t2). Yalnızca adaptif koşularda.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT\n  count() AS komut,\n  avg(gecikme_ms) / 1000 AS ortalama,\n  quantile(0.95)(gecikme_ms) / 1000 AS p95,\n  avg(spark_ms) / 1000 AS spark,\n  avg(karar_ms) / 1000 AS karar,\n  avg(uygulama_ms) / 1000 AS uygulama\nFROM gecikme\nWHERE run_id = '${run_id}'\nHAVING count() > 0",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "komut"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Uygulanan komut"
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ortalama"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Ortalama"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "p95"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "spark"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Spark payı"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "karar"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Karar payı"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "uygulama"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Uygulama payı"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "orientation": "vertical",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 26
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "row",
+      "title": "Sinyal planı ve kontrol değişiklikleri",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 6,
+      "type": "state-timeline",
+      "title": "Aktif sinyal planı (SUMO)",
+      "description": "Her kavşakta o anda çalışan sinyal planı; renk değişimleri kontrol değişiklikleridir.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT\n  min(ts) AS time,\n  anyIf(aktif_plan, kavsak_id = 'cluster_1040766432_4834255427_4834550056_4834550057') AS K1,\n  anyIf(aktif_plan, kavsak_id = 'cluster_1040766687_618274137') AS K2,\n  anyIf(aktif_plan, kavsak_id = 'joinedS_3734498604_4834550051') AS K3\nFROM ham_olcumler\nWHERE run_id = '${run_id}'\nGROUP BY sim_zamani\nORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "normal": {
+                  "color": "blue",
+                  "index": 0,
+                  "text": "normal"
+                },
+                "ana_oncelikli": {
+                  "color": "purple",
+                  "index": 1,
+                  "text": "ana öncelikli"
+                },
+                "yan_oncelikli": {
+                  "color": "orange",
+                  "index": 2,
+                  "text": "yan öncelikli"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "rowHeight": 0.85,
+        "alignValue": "left",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "state-timeline",
+      "title": "Yoğunluk düzeyi (15 sn pencere)",
+      "description": "Spark'ın her pencere için ürettiği yoğunluk düzeyi (config/thresholds.yaml eşikleri).",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT\n  min(ts) AS time,\n  anyIf(yogunluk_duzeyi, kavsak_id = 'cluster_1040766432_4834255427_4834550056_4834550057') AS K1,\n  anyIf(yogunluk_duzeyi, kavsak_id = 'cluster_1040766687_618274137') AS K2,\n  anyIf(yogunluk_duzeyi, kavsak_id = 'joinedS_3734498604_4834550051') AS K3\nFROM metrikler FINAL\nWHERE run_id = '${run_id}'\nGROUP BY pencere_bitis\nORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "dusuk": {
+                  "color": "green",
+                  "index": 0,
+                  "text": "düşük"
+                },
+                "orta": {
+                  "color": "yellow",
+                  "index": 1,
+                  "text": "orta"
+                },
+                "yuksek": {
+                  "color": "red",
+                  "index": 2,
+                  "text": "yüksek"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "never",
+        "rowHeight": 0.85,
+        "alignValue": "left",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Plan değişiklikleri (karar servisi)",
+      "description": "Her plan değişikliği, gerekçesi ve uçtan uca gecikmesi.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT\n  k.ts AS zaman,\n  transform(k.kavsak_id, ['cluster_1040766432_4834255427_4834550056_4834550057', 'cluster_1040766687_618274137', 'joinedS_3734498604_4834550051'], ['K1', 'K2', 'K3'], k.kavsak_id) AS kavsak,\n  k.eski_plan, k.yeni_plan,\n  JSONExtractString(k.gerekce, 'yogunluk_duzeyi') AS yogunluk,\n  JSONExtractString(k.gerekce, 'en_yogun_yon') AS yon,\n  JSONExtractFloat(k.gerekce, 'doluluk') AS doluluk,\n  g.sim_zamani AS sim_zamani,\n  g.gecikme_ms AS gecikme_ms\nFROM kararlar AS k\nLEFT JOIN\n(\n  SELECT kavsak_id, t2, sim_zamani, gecikme_ms FROM gecikme WHERE run_id = '${run_id}'\n) AS g ON k.kavsak_id = g.kavsak_id AND k.t2 = g.t2\nWHERE k.run_id = '${run_id}'\nORDER BY zaman",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "zaman"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Zaman"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kavsak"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kavşak"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "eski_plan"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Eski plan"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "normal": {
+                        "color": "blue",
+                        "index": 0,
+                        "text": "normal"
+                      },
+                      "ana_oncelikli": {
+                        "color": "purple",
+                        "index": 1,
+                        "text": "ana öncelikli"
+                      },
+                      "yan_oncelikli": {
+                        "color": "orange",
+                        "index": 2,
+                        "text": "yan öncelikli"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "yeni_plan"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Yeni plan"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "normal": {
+                        "color": "blue",
+                        "index": 0,
+                        "text": "normal"
+                      },
+                      "ana_oncelikli": {
+                        "color": "purple",
+                        "index": 1,
+                        "text": "ana öncelikli"
+                      },
+                      "yan_oncelikli": {
+                        "color": "orange",
+                        "index": 2,
+                        "text": "yan öncelikli"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "yogunluk"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Yoğunluk"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "dusuk": {
+                        "color": "green",
+                        "index": 0,
+                        "text": "düşük"
+                      },
+                      "orta": {
+                        "color": "yellow",
+                        "index": 1,
+                        "text": "orta"
+                      },
+                      "yuksek": {
+                        "color": "red",
+                        "index": 2,
+                        "text": "yüksek"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "yon"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "En yoğun yön"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "doluluk"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Doluluk"
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sim_zamani"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sim. zamanı"
+              },
+              {
+                "id": "unit",
+                "value": "suffix: s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "gecikme_ms"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Gecikme"
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 9,
+      "type": "row",
+      "title": "Trafik göstergeleri (Spark pencere ortalamaları)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Kuyruk (duran araç)",
+      "description": "Dedektörlerde duran araç sayısının pencere ortalaması.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT\n  min(ts) AS time,\n  anyIf(kuyruk_arac, kavsak_id = 'cluster_1040766432_4834255427_4834550056_4834550057') AS K1,\n  anyIf(kuyruk_arac, kavsak_id = 'cluster_1040766687_618274137') AS K2,\n  anyIf(kuyruk_arac, kavsak_id = 'joinedS_3734498604_4834550051') AS K3\nFROM metrikler FINAL\nWHERE run_id = '${run_id}'\nGROUP BY pencere_bitis\nORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Ortalama bekleme",
+      "description": "Kavşağa yaklaşan araçların ortalama bekleme süresi.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT\n  min(ts) AS time,\n  anyIf(ort_bekleme_s, kavsak_id = 'cluster_1040766432_4834255427_4834550056_4834550057') AS K1,\n  anyIf(ort_bekleme_s, kavsak_id = 'cluster_1040766687_618274137') AS K2,\n  anyIf(ort_bekleme_s, kavsak_id = 'joinedS_3734498604_4834550051') AS K3\nFROM metrikler FINAL\nWHERE run_id = '${run_id}'\nGROUP BY pencere_bitis\nORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Ortalama hız",
+      "description": "Dedektörlerdeki araçların ortalama hızı.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT\n  min(ts) AS time,\n  anyIf(ort_hiz, kavsak_id = 'cluster_1040766432_4834255427_4834550056_4834550057') AS K1,\n  anyIf(ort_hiz, kavsak_id = 'cluster_1040766687_618274137') AS K2,\n  anyIf(ort_hiz, kavsak_id = 'joinedS_3734498604_4834550051') AS K3\nFROM metrikler FINAL\nWHERE run_id = '${run_id}'\nGROUP BY pencere_bitis\nORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocityms",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Doluluk",
+      "description": "Dedektör doluluk oranı (0–1).",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT\n  min(ts) AS time,\n  anyIf(doluluk, kavsak_id = 'cluster_1040766432_4834255427_4834550056_4834550057') AS K1,\n  anyIf(doluluk, kavsak_id = 'cluster_1040766687_618274137') AS K2,\n  anyIf(doluluk, kavsak_id = 'joinedS_3734498604_4834550051') AS K3\nFROM metrikler FINAL\nWHERE run_id = '${run_id}'\nGROUP BY pencere_bitis\nORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "row",
+      "title": "Sistem metrikleri",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "İşlenen kayıt/sn (trafik-ham)",
+      "description": "Sim runner'dan Kafka'ya gelen ve ClickHouse'a yazılan ham ölçüm sayısı (5 sn ortalaması).",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT\n  toStartOfInterval(ts, INTERVAL 5 SECOND) AS time,\n  count() / 5 AS kayit_sn\nFROM ham_olcumler\nWHERE run_id = '${run_id}'\nGROUP BY time\nORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kayit_sn"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "kayıt/sn"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Veri akışının sürekliliği",
+      "description": "Kayıp mesaj: seq sıra numarasındaki boşluklar. Eksik pencere: simülasyon süresine göre beklenen 15 sn'lik pencere sayısı ile Spark'ın ürettiği pencere sayısı farkı.",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 49,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "table",
+          "pluginVersion": "4.0.0",
+          "rawSql": "SELECT\n  transform(h.kavsak_id, ['cluster_1040766432_4834255427_4834550056_4834550057', 'cluster_1040766687_618274137', 'joinedS_3734498604_4834550051'], ['K1', 'K2', 'K3'], h.kavsak_id) AS kavsak,\n  h.mesaj,\n  h.kayip_mesaj,\n  m.pencere,\n  greatest(toInt64(h.beklenen) - toInt64(m.pencere), 0) AS eksik_pencere\nFROM\n(\n  SELECT kavsak_id,\n    count() AS mesaj,\n    greatest(toInt64(max(seq)) - toInt64(uniqExact(seq)), 0) AS kayip_mesaj,\n    toUInt64(floor(max(sim_zamani) / 15)) AS beklenen\n  FROM ham_olcumler\n  WHERE run_id = '${run_id}'\n  GROUP BY kavsak_id\n) AS h\nLEFT JOIN\n(\n  SELECT kavsak_id, count() AS pencere\n  FROM metrikler FINAL\n  WHERE run_id = '${run_id}'\n  GROUP BY kavsak_id\n) AS m USING (kavsak_id)\nORDER BY kavsak",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kavsak"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kavşak"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "mesaj"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Mesaj"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kayip_mesaj"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kayıp mesaj"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pencere"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Pencere"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "eksik_pencere"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Eksik pencere"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

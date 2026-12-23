@@ -1,6 +1,9 @@
 experiment:
   duration_s: 3600
   seeds: [11, 22, 33]
+  scenarios: [S1, S2, S3]
+  # veri hattindan da kosulacak sabit kosular (senaryo:tohum); 'none' = yok
+  pipeline_fixed: "S2:11"
   route_pattern: sim/scenarios/{scenario}_seed{seed}.rou.xml
   detectors_file: sim/e2.add.xml
   tls_programs_file: sim/tls_programs.add.xml
