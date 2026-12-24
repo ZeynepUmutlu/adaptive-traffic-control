@@ -1,0 +1,21 @@
+<additional>
+  <laneAreaDetector id="e2_140007532#2_0" lane="140007532#2_0" pos="6.3" length="50.0" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_140007532#2_1" lane="140007532#2_1" pos="6.3" length="50.0" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_491330753#1_0" lane="491330753#1_0" pos="254.2" length="50.0" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_491330753#1_1" lane="491330753#1_1" pos="254.2" length="50.0" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_672324862_0" lane="672324862_0" pos="231.2" length="50.0" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_672324862_1" lane="672324862_1" pos="231.2" length="50.0" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_677773132_0" lane="677773132_0" pos="0.0" length="29.3" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_1475093417#3_0" lane="1475093417#3_0" pos="0.0" length="11.5" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_1475093417#3_1" lane="1475093417#3_1" pos="0.0" length="11.5" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_491330753#0_0" lane="491330753#0_0" pos="167.1" length="50.0" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_491330753#0_1" lane="491330753#0_1" pos="167.1" length="50.0" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_491330757#2_0" lane="491330757#2_0" pos="0.0" length="24.6" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_491330757#2_1" lane="491330757#2_1" pos="0.0" length="24.6" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_491292367#1_0" lane="491292367#1_0" pos="4.8" length="50.0" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_491292367#1_1" lane="491292367#1_1" pos="4.8" length="50.0" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_491292395#5_0" lane="491292395#5_0" pos="2.7" length="50.0" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_491292395#5_1" lane="491292395#5_1" pos="2.7" length="50.0" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_677773075_0" lane="677773075_0" pos="0.0" length="0.2" friendlyPos="true" file="NUL"/>
+  <laneAreaDetector id="e2_677773076_0" lane="677773076_0" pos="0.0" length="5.4" friendlyPos="true" file="NUL"/>
+</additional>

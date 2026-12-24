@@ -4,3 +4,6 @@
 *.summary.xml
 __pycache__/
 *.pyc
+out/
+sim/log_*.txt
+*.alt.xml

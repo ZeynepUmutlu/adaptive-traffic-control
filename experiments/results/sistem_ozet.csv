@@ -1,0 +1,6 @@
+grup,kosu,kayit_sn_ort,kayip_mesaj_toplam,eksik_pencere_toplam,komut_toplam,gecikme_ort_ms,gecikme_p95_ms,gecikme_max_ms,spark_ms_ort,karar_ms_ort,uygulama_ms_ort
+adaptive,9,15.0,0,0,24,1735.5,2762.8,3581.0,1613.1,18.2,104.2
+adaptive S1,3,15.0,0,0,0,,,,,,
+adaptive S2,3,15.0,0,0,6,1528.7,2545.2,2794.0,1408.0,21.8,98.8
+adaptive S3,3,15.0,0,0,18,1804.4,2735.2,3581.0,1681.4,17.1,105.9
+fixed,1,15.0,0,0,0,,,,,,
