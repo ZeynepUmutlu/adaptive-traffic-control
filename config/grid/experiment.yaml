@@ -1,0 +1,18 @@
+experiment:
+  duration_s: 3600
+  seeds:
+  - 11
+  - 22
+  - 33
+  scenarios:
+  - S1
+  - S2
+  - S3
+  pipeline_fixed: S2:11
+  route_pattern: sim/grid/grid_seed{seed}.rou.xml
+  detectors_file: sim/grid/e2_grid.add.xml
+  tls_programs_file: sim/grid/tls_grid.add.xml
+  tls_programs:
+    normal: normal
+    ana: ana_oncelikli
+    yan: yan_oncelikli
