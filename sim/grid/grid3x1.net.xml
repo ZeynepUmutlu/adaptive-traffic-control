@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-12-24T15:05:07.764943+03:00 by Eclipse SUMO netgenerate 1.29.0
+<netgenerateConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/netgenerateConfiguration.xsd">
+
+    <grid_network>
+        <grid value="true"/>
+        <grid.x-number value="3"/>
+        <grid.y-number value="1"/>
+        <grid.x-length value="250"/>
+    </grid_network>
+
+    <output>
+        <output-file value="sim/grid/grid3x1.net.xml"/>
+    </output>
+
+    <building_defaults>
+        <default.lanenumber value="2"/>
+    </building_defaults>
+
+    <tls_building>
+        <tls.set value="A0,B0,C0"/>
+    </tls_building>
+
+</netgenerateConfiguration>
+-->
+
+<net version="1.20" junctionCornerDetail="5" limitTurnSpeed="5.50" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/net_file.xsd">
+
+    <location netOffset="0.00,0.00" convBoundary="0.00,0.00,500.00,0.00" origBoundary="0.00,0.00,500.00,0.00" projParameter="!"/>
+
+    <edge id=":A0_0" function="internal">
+        <lane id=":A0_0_0" index="0" speed="3.65" length="4.67" shape="0.00,1.60 -1.20,0.80 -1.60,0.00 -1.20,-0.80 0.00,-1.60"/>
+    </edge>
+    <edge id=":B0_0" function="internal">
+        <lane id=":B0_0_0" index="0" speed="13.89" length="0.10" shape="250.00,4.80 250.00,4.80"/>
+        <lane id=":B0_0_1" index="1" speed="13.89" length="0.10" shape="250.00,1.60 250.00,1.60"/>
+    </edge>
+    <edge id=":B0_2" function="internal">
+        <lane id=":B0_2_0" index="0" speed="13.89" length="0.10" shape="250.00,-4.80 250.00,-4.80"/>
+        <lane id=":B0_2_1" index="1" speed="13.89" length="0.10" shape="250.00,-1.60 250.00,-1.60"/>
+    </edge>
+    <edge id=":C0_0" function="internal">
+        <lane id=":C0_0_0" index="0" speed="3.65" length="4.67" shape="500.00,-1.60 501.20,-0.80 501.60,0.00 501.20,0.80 500.00,1.60"/>
+    </edge>
+
+    <edge id="A0B0" from="A0" to="B0" priority="-1">
+        <lane id="A0B0_0" index="0" speed="13.89" length="250.00" shape="0.00,-4.80 250.00,-4.80"/>
+        <lane id="A0B0_1" index="1" speed="13.89" length="250.00" shape="0.00,-1.60 250.00,-1.60"/>
+    </edge>
+    <edge id="B0A0" from="B0" to="A0" priority="-1">
+        <lane id="B0A0_0" index="0" speed="13.89" length="250.00" shape="250.00,4.80 0.00,4.80"/>
+        <lane id="B0A0_1" index="1" speed="13.89" length="250.00" shape="250.00,1.60 0.00,1.60"/>
+    </edge>
+    <edge id="B0C0" from="B0" to="C0" priority="-1">
+        <lane id="B0C0_0" index="0" speed="13.89" length="250.00" shape="250.00,-4.80 500.00,-4.80"/>
+        <lane id="B0C0_1" index="1" speed="13.89" length="250.00" shape="250.00,-1.60 500.00,-1.60"/>
+    </edge>
+    <edge id="C0B0" from="C0" to="B0" priority="-1">
+        <lane id="C0B0_0" index="0" speed="13.89" length="250.00" shape="500.00,4.80 250.00,4.80"/>
+        <lane id="C0B0_1" index="1" speed="13.89" length="250.00" shape="500.00,1.60 250.00,1.60"/>
+    </edge>
+
+    <tlLogic id="A0" type="static" programID="0" offset="0">
+        <phase duration="82" state="G"/>
+        <phase duration="3"  state="y"/>
+        <phase duration="5"  state="r"/>
+    </tlLogic>
+    <tlLogic id="B0" type="static" programID="0" offset="0">
+        <phase duration="82" state="GGGG"/>
+        <phase duration="3"  state="yyyy"/>
+        <phase duration="5"  state="rrrr"/>
+    </tlLogic>
+    <tlLogic id="C0" type="static" programID="0" offset="0">
+        <phase duration="82" state="G"/>
+        <phase duration="3"  state="y"/>
+        <phase duration="5"  state="r"/>
+    </tlLogic>
+
+    <junction id="A0" type="traffic_light" x="0.00" y="0.00" incLanes="B0A0_0 B0A0_1" intLanes=":A0_0_0" shape="0.00,0.00 0.00,6.40 0.00,0.00">
+        <request index="0" response="0" foes="0" cont="0"/>
+    </junction>
+    <junction id="B0" type="traffic_light" x="250.00" y="0.00" incLanes="C0B0_0 C0B0_1 A0B0_0 A0B0_1" intLanes=":B0_0_0 :B0_0_1 :B0_2_0 :B0_2_1" shape="250.00,6.40 250.00,-6.40 250.00,6.40">
+        <request index="0" response="0000" foes="0000" cont="0"/>
+        <request index="1" response="0000" foes="0000" cont="0"/>
+        <request index="2" response="0000" foes="0000" cont="0"/>
+        <request index="3" response="0000" foes="0000" cont="0"/>
+    </junction>
+    <junction id="C0" type="traffic_light" x="500.00" y="0.00" incLanes="B0C0_0 B0C0_1" intLanes=":C0_0_0" shape="500.00,0.00 500.00,-6.40 500.00,0.00">
+        <request index="0" response="0" foes="0" cont="0"/>
+    </junction>
+
+    <connection from="A0B0" to="B0C0" fromLane="0" toLane="0" via=":B0_2_0" tl="B0" linkIndex="2" dir="s" state="O"/>
+    <connection from="A0B0" to="B0C0" fromLane="1" toLane="1" via=":B0_2_1" tl="B0" linkIndex="3" dir="s" state="O"/>
+    <connection from="B0A0" to="A0B0" fromLane="1" toLane="1" via=":A0_0_0" tl="A0" linkIndex="0" dir="t" state="O"/>
+    <connection from="B0C0" to="C0B0" fromLane="1" toLane="1" via=":C0_0_0" tl="C0" linkIndex="0" dir="t" state="O"/>
+    <connection from="C0B0" to="B0A0" fromLane="0" toLane="0" via=":B0_0_0" tl="B0" linkIndex="0" dir="s" state="O"/>
+    <connection from="C0B0" to="B0A0" fromLane="1" toLane="1" via=":B0_0_1" tl="B0" linkIndex="1" dir="s" state="O"/>
+
+    <connection from=":A0_0" to="A0B0" fromLane="0" toLane="1" dir="t" state="M"/>
+    <connection from=":B0_0" to="B0A0" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":B0_0" to="B0A0" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":B0_2" to="B0C0" fromLane="0" toLane="0" dir="s" state="M"/>
+    <connection from=":B0_2" to="B0C0" fromLane="1" toLane="1" dir="s" state="M"/>
+    <connection from=":C0_0" to="C0B0" fromLane="0" toLane="1" dir="t" state="M"/>
+
+</net>

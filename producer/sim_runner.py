@@ -85,9 +85,10 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    net_cfg = load_yaml("config/network.yaml")["network"]
-    topics = load_yaml("config/topics.yaml")["topics"]
-    exp = load_yaml("config/experiment.yaml")["experiment"]
+    cfg_dir = os.environ.get("CONFIG_DIR", "config")
+    net_cfg = load_yaml(os.path.join(cfg_dir, "network.yaml"))["network"]
+    topics = load_yaml(os.path.join(cfg_dir, "topics.yaml"))["topics"]
+    exp = load_yaml(os.path.join(cfg_dir, "experiment.yaml"))["experiment"]
     bootstrap = os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
 
     duration = args.duration or exp["duration_s"]

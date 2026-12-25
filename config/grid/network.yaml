@@ -1,0 +1,8 @@
+network:
+  net_file: sim/grid/grid3x1.net.xml
+  axis_deg: 0
+  controlled_tls:
+  - A0
+  - B0
+  - C0
+  uncontrolled_tls: []
