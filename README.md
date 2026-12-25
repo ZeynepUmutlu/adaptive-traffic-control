@@ -1,138 +1,197 @@
 # Gerçek Zamanlı Büyük Veri Tabanlı Adaptif Trafik Sinyal Kontrol Sistemi
 
-Gerçek bir kentsel yol ağı (OpenStreetMap, Milli Egemenlik Caddesi) üzerinde çalışan, trafik durumunu gerçek zamanlı
-veri akışı üzerinden izleyip sinyal planlarını eşik tabanlı olarak seçen prototip sistem. Makine öğrenmesi veya
-pekiştirmeli öğrenme kullanılmaz. Sabit zamanlı kontrolle karşılaştırılır.
+Adapazarı'nda (Sakarya) Milli Egemenlik Caddesi üzerindeki gerçek bir kentsel yol ağında (OpenStreetMap → SUMO)
+çalışan, trafik durumunu gerçek zamanlı veri akışıyla izleyen ve yoğunluk eşikleri aşıldığında sinyal planını
+**eşik tabanlı** (ML/RL kullanmayan) olarak seçen prototip sistem. Sabit zamanlı kontrol ile eşik tabanlı
+adaptif kontrol aynı ağ, tohumlar ve süreyle karşılaştırılır.
 
 ## Mimari
 
-```mermaid
-flowchart LR
-  SUMO["SUMO (TraCI)"] --> P["Producer"]
-  P --> K1[("Kafka: trafik-ham")]
-  K1 --> S["Spark Structured Streaming (15 sn pencere)"]
-  S --> K2[("Kafka: trafik-metrikleri")]
-  K2 --> C["Karar servisi (eşik, hysteresis)"]
-  C --> K3[("Kafka: sinyal-komutlari")]
-  K3 --> A["Actuator (setProgram)"]
-  A --> SUMO
-  A --> K4[("Kafka: uygulanan-komutlar")]
-  K1 --> CH[("ClickHouse")]
-  K2 --> CH
-  K3 --> CH
-  K4 --> CH
-  CH --> G["Grafana"]
-```
+~~~
+SUMO + TraCI (sim-runner) ──▶ Kafka: trafik-ham
+Kafka: trafik-ham ──▶ Spark Structured Streaming (15 sn pencere) ──▶ Kafka: trafik-metrikleri
+Kafka: trafik-metrikleri ──▶ Karar servisi (controller) ──▶ Kafka: sinyal-komutlari
+Kafka: sinyal-komutlari ──▶ sim-runner (TraCI setProgram) ──▶ SUMO ──▶ Kafka: uygulanan-komutlar
+Kafka (trafik-ham, trafik-metrikleri, sinyal-komutlari, uygulanan-komutlar) ──▶ ClickHouse ──▶ Grafana
+~~~
 
-Kontrol kararları Spark içinde verilmez: analiz (Spark) ve kontrol (karar servisi) ayrı servislerdir. Komut, karar
-servisinden Kafka üzerinden simülasyon tarafındaki actuator'a gider ve TraCI ile uygulanır.
-
-## Servisler
-
-| Servis | Görev |
-| --- | --- |
-| `kafka` | Olay akışı |
-| `kafka-init` | Topic'leri oluşturur, bitince çıkar (`Exited (0)` beklenir) |
-| `spark` | `trafik-ham` verisini kavşak başına 15 sn'lik pencerelerde işler, `trafik-metrikleri` üretir |
-| `controller` | Metriklere eşik kurallarını uygular, `sinyal-komutlari` üretir |
-| `clickhouse` | Ölçümleri, metrikleri, kararları ve gecikmeleri saklar |
-| `grafana` | Gerçek zamanlı panel |
-| `sim-runner` | SUMO simülasyonunu çalıştırır, ölçümleri yazar, komutları uygular |
+- Kontrol kararları Spark içinde verilmez: analiz (Spark) ve kontrol (karar servisi) ayrı servislerdir.
+- Komut, karar servisinden Kafka üzerinden `sim-runner` içindeki actuator bileşenine gider ve TraCI ile uygulanır.
+- Her mesaj zaman damgası taşır: `t0` üretim, `t1` Spark penceresi, `t2` karar, `t3` SUMO'da uygulama → uçtan uca gecikme = `t3 - t0`.
+- Rapor ve belgeler: [`docs/rapor.pdf`](docs/rapor.pdf) · Mimari çizimi: [`docs/img/mimari.png`](docs/img/mimari.png)
 
 ## Gereksinimler
 
 - Docker Desktop (Docker Compose dahil)
-- Python 3.10+ ve SUMO 1.29 (`SUMO_HOME` tanımlı): yalnızca deneyleri ana makineden çalıştırmak için
+- Git
+- Python 3.10+ ve SUMO 1.29 (`SUMO_HOME` tanımlı): yalnızca deneyleri ve testleri ana makineden çalıştırmak için
 
-## Hızlı başlangıç (tek komut)
+## Kurulum ve çalıştırma
 
-```bash
-git clone <repo-url>
+~~~bash
+git clone https://github.com/ZeynepUmutlu/adaptive-traffic-control.git
 cd adaptive-traffic-control
+
+# Ayar dosyasını oluşturun (Windows PowerShell: Copy-Item .env.example .env)
 cp .env.example .env
-docker compose up -d
+
+# Tüm servisleri başlatın (Kafka, Spark, controller, ClickHouse, Grafana)
+docker compose up -d --build
+
+# Durum kontrolü (kafka-init: Exited (0), diğerleri healthy / Up)
 docker compose ps
-```
+~~~
 
-İlk çalıştırmada imajlar derlenir, bağlantı hızına göre uzun sürebilir. Beklenen durum: `kafka-init` `Exited (0)`,
-diğer servisler `healthy` ya da `Up`.
+Grafana: http://localhost:3000 (varsayılan kullanıcı/şifre `admin` / `admin`, yalnızca yerel demo için).
+Zaman aralığı "Last 15 minutes", yenileme 5 sn olarak ayarlanırsa panel canlı izlenir.
 
-Grafana: http://localhost:3000 (varsayılan kullanıcı adı ve şifre `admin` / `admin`, yalnızca yerel demo için).
-Zaman aralığı "Last 15 minutes", yenileme 5 sn olarak ayarlanırsa panel canlı izlenir. Panelde 3 kavşağın anlık
-durumu, seçili sinyal planı, kuyruk ve bekleme göstergeleri, kontrol değişikliklerinin zaman çizelgesi ve uçtan uca
-gecikme görülür.
+Ana makineden tek bir koşu için önce konteynerdeki `sim-runner` durdurulur:
 
-## Simülasyon koşusu
-
-`sim-runner` servisi senaryo, kontrol modu ve tohum değerlerini `docker-compose.yml` ve `.env.example` içindeki
-ortam değişkenlerinden alır. Ana makineden tek bir koşu için önce konteynerdeki `sim-runner` durdurulur:
-
-```bash
+~~~bash
 docker compose stop sim-runner
 pip install -r producer/requirements.txt
 python producer/sim_runner.py --scenario S2 --seed 11 --mode adaptive --duration 1800
-```
+~~~
 
-Senaryolar: `S1` normal trafik, `S2` 1. kavşakta yan yoldan sola dönüş talebi artışı, `S3` yan yoldan yüksek katılım.
-Modlar: `fixed` (sabit zamanlı), `adaptive` (eşik tabanlı). Tohumlar: 11, 22, 33.
+Durdurmak için: `docker compose down` (veriler korunur). Hacimlerle birlikte sıfırlamak için: `docker compose down -v`
 
-## Deney matrisi ve analiz
+## Servisler ve portlar
 
-3 senaryo x 2 kontrol x 3 tohum = 18 koşu. Adaptif koşular için Kafka, Spark ve karar servisi çalışıyor olmalıdır.
+| Servis | Görev | Erişim / Not |
+|---|---|---|
+| `kafka` | Olay akışı | `localhost:9092` |
+| `kafka-init` | Topic'leri oluşturup kapanan tek seferlik servis | `Exited (0)` beklenir |
+| `spark` | `trafik-ham` verisini kavşak başına 15 sn'lik pencerelerde işler | Spark akış işi |
+| `controller` | Metriklere eşik kurallarını uygular, `sinyal-komutlari` üretir | — |
+| `clickhouse` | Ölçümleri, metrikleri, kararları ve gecikmeleri saklar | HTTP `localhost:8123` |
+| `grafana` | Gerçek zamanlı panel | http://localhost:3000 |
+| `sim-runner` | SUMO simülasyonunu çalıştırır, ölçümleri yazar, komutları uygular | — |
 
-```bash
+## Kafka topic'leri
+
+| Topic | Üreten | Tüketen | İçerik |
+|---|---|---|---|
+| `trafik-ham` | `sim-runner` | `spark`, `clickhouse` | Her dedektör için ham ölçüm (`t0`, `seq`) |
+| `trafik-metrikleri` | `spark` | `controller`, `clickhouse` | Pencere bazlı kavşak göstergeleri ve yoğunluk düzeyi (`t1`) |
+| `sinyal-komutlari` | `controller` | `sim-runner`, `clickhouse` | Sinyal planı değiştirme komutları (`t2`) |
+| `uygulanan-komutlar` | `sim-runner` | `clickhouse` | SUMO'da uygulanan komutlar (`t3`) |
+
+## Ayarlar
+
+| Dosya | İçerik |
+|---|---|
+| `.env` | Ortam değişkenleri ve bağlantı ayarları |
+| `config/topics.yaml` | Topic adları |
+| `config/network.yaml` | Ağ dosyaları, kavşaklar ve dedektörler |
+| `config/thresholds.yaml` | Eşik değerleri, pencere, ardışık pencere sayısı (`N=3`), hysteresis, minimum kontrol aralığı |
+| `config/experiment.yaml` | Deney senaryoları, tohumlar (11, 22, 33) ve süre |
+
+**Karar kuralları:** Eşik ve ardışık pencere (`N=3`) koşulları sağlandığında `normal` / `ana_oncelikli` /
+`yan_oncelikli` planları seçilir; hysteresis ve minimum kontrol aralığı (90 sn) salınımı önler.
+
+## Simülasyon ve senaryolar
+
+**Çalışma alanı:** Adapazarı (Sakarya), Milli Egemenlik Caddesi üzerinde 3 kavşaklı kentsel yol ağı (7, 6 ve 6 dedektör).
+
+| Senaryo | Açıklama |
+|---|---|
+| `S1` | Normal trafik (baseline) |
+| `S2` | 1. kavşakta yan yoldan sola dönüş talebi artışı |
+| `S3` | Yan yoldan yüksek katılım |
+
+Modlar: `fixed` (sabit zamanlı), `adaptive` (eşik tabanlı). Tohumlar: `11`, `22`, `33`.
+
+### İkinci ağla çalıştırma (modülerlik)
+
+Sistem, `CONFIG_DIR` ortam değişkeniyle farklı bir yapılandırma klasörüne yönlendirilebilir. Örnek olarak
+`netgenerate` ile üretilmiş 3×1 ızgara ağı (`config/grid/`, `sim/grid/`) repoda bulunur:
+
+~~~bash
+CONFIG_DIR=config/grid python producer/sim_runner.py --scenario S1 --seed 11 --mode fixed --dry-run --duration 1200
+~~~
+
+*(Sınırlılık: Tek sıralı ızgara ağında yan yol yaklaşımı bulunmadığından bu test kontrol kalitesini değil,
+yapılandırma bağımsızlığını doğrular.)*
+
+## Deneyler, sonuçlar ve testler
+
+**1. Deney matrisi** (3 senaryo × 2 kontrol × 3 tohum = 18 koşu):
+
+~~~bash
 python experiments/run_all.py fixed
 python experiments/run_all.py adaptive
 python experiments/analyze.py
 python experiments/plots.py
-```
+~~~
 
-Sonuçlar `experiments/results/` altına yazılır (`runs.csv`, `summary.csv`, `degisim.csv`, grafikler). Rapor
-tabloları `docs/sonuc_tablolari.md` içindedir. Not: `analyze.py` yalnızca yerel `out/` klasöründeki koşuları
-okur ve mevcut sonuç dosyalarının üzerine yazar.
+Çıktılar `experiments/results/` altına yazılır (`runs.csv`, `summary.csv`, `degisim.csv`, grafikler; `analyze.py`
+ara koşu çıktıları için yerel `out/` klasörünü de kullanabilir). Rapor tabloları `docs/sonuc_tablolari.md` içindedir.
 
-## Örnek canlı doğrulama
+**2. Sonuç özeti (3 tohum ortalaması):**
 
-S2, tohum 11, adaptif mod, 1800 sn koşu (hız 5x): 3 kavşak devreye alındı (7, 6 ve 6 dedektör), 5400 ölçüm
-mesajı üretildi. 1. kavşakta kuyruk 8,6 araca çıkarak "yüksek" yoğunluk düzeyine ulaştı, karar servisi
-t = 1043 sn'de planı `normal` -> `yan_oncelikli` olarak değiştirdi. Plan geçişinden sonra 1. kavşakta kuyruk
-4,7 araca, ortalama bekleme 23,5 sn'ye indi. Diğer iki kavşak `normal` planda kaldı.
+| Senaryo | Bekleme süresi (sn) sabit → adaptif | Değişim | Kuyruk ort. (araç) sabit → adaptif | Değişim |
+| --- | --- | --- | --- | --- |
+| `S1` normal | 20,61 → 20,61 | %0,0 | 0,94 → 0,94 | %0,0 |
+| `S2` sola dönüş artışı | 93,45 → 41,47 | %55,6 iyileşme | 2,68 → 1,68 | %37,2 iyileşme |
+| `S3` yan yol katılımı | 57,40 → 50,69 | %11,7 iyileşme | 1,59 → 1,42 | %11,1 iyileşme |
 
-Ölçülen uçtan uca gecikme (veri üretiminden komutun SUMO'da uygulanmasına, `t3 - t0`): bu örnekte tek komut için
-1,60 sn. Dağılımı: Spark penceresi 1,45 sn, karar servisi 14 ms, komutun uygulanması 132 ms. Tüm koşulardaki
-gecikme dağılımı `experiments/results/gecikme_ozet.txt` dosyasındadır.
+Uçtan uca gecikme (`t3 - t0`): Grafana'daki tek komutluk örnekte 1,60 sn (Spark 1,45 sn, karar 14 ms,
+uygulama 132 ms); 24 komutluk kayıtta (`gecikme_kayitlari.csv`) ortalama 1,74 sn, p95 2,76 sn, maks. 3,58 sn.
 
-## Yapılandırma
+**3. Birim testleri** (karar mantığı; Docker gerekmez):
 
-Kodda sabit değer yoktur: `config/network.yaml` (ağ ve kavşaklar), `config/topics.yaml`, `config/thresholds.yaml`
-(eşikler, pencere, ardışık pencere sayısı, hysteresis, minimum kontrol aralığı), `config/experiment.yaml`, `.env`.
-Başka bir ağ için `CONFIG_DIR=config/grid` ortam değişkeni ile örnek yapılandırma klasörü seçilir.
+~~~bash
+pip install -r controller/requirements.txt
+python -m unittest discover -s controller -v
+~~~
+
+## Hızlı doğrulama
+
+~~~bash
+docker compose exec clickhouse clickhouse-client -q "SELECT count() FROM trafik.ham_olcumler"
+docker compose exec clickhouse clickhouse-client -q "SELECT count() FROM trafik.metrikler"
+~~~
+
+## Ekran görüntüleri
+
+Grafana paneli (3 kavşağın anlık durumu, seçili plan, kuyruk ve bekleme, kontrol değişiklikleri, gecikme):
+
+![Kavşaklar](docs/img/grafana_kavsaklar.png)
+![Kontrol değişiklikleri](docs/img/grafana_zaman_cizelgesi.png)
+![Gecikme](docs/img/grafana_gecikme.png)
 
 ## Klasör yapısı
 
-`sim/` ağ, senaryolar, sinyal planları | `producer/` TraCI -> Kafka ve actuator | `controller/` karar servisi |
-`spark/`, `clickhouse/`, `grafana/`, `kafka/` veri hattı | `experiments/` deney ve analiz | `docs/` rapor ve belgeler
-
-## Veri kaynağı ve üçüncü taraf bileşenler
-
-Yol ağı: OpenStreetMap katkıcıları (ODbL), Overpass API ile indirildi. Trafik talebi sentetik ve tohumla
-tekrarlanabilir şekilde üretilmiştir. SUMO (EPL-2.0), Apache Kafka, Apache Spark, ClickHouse, Grafana, kafka-python,
-PyYAML, matplotlib.
+~~~
+sim/            OSM ağı, senaryolar, sinyal planları (grid/: ikinci ağ)
+producer/       TraCI → Kafka sim runner (komut uygulama dahil)
+spark/          Spark Structured Streaming işi
+controller/     Eşik tabanlı karar servisi ve birim testleri
+clickhouse/     Tablo şemaları ve görünümler
+grafana/        Dashboard tanımları
+config/         topics.yaml, network.yaml, thresholds.yaml, experiment.yaml (grid/: ikinci ağ)
+experiments/    Deney koşturucu, analiz betikleri ve sonuçlar
+docs/           Rapor (rapor.pdf), sonuç tabloları ve görseller (img/)
+~~~
 
 ## Sorun giderme
 
 - `docker: command not found` ya da `cannot connect to the docker API`: Docker Desktop'ı açın ("Engine running" yazana kadar bekleyin).
-- `spark` servisi sürekli `Restarting` durumunda ve günlükte `Incomplete log file` ya da `checkpoints` hatası var:
-  önceki çalıştırmadan kalan bozuk checkpoint vardır. Çözüm: `docker compose rm -sf spark` ardından `docker compose up -d`.
-  Her şeyi sıfırlamak için `docker compose down -v`.
-- `kafka-init` hata verirse betik dosyalarının satır sonları LF olmalıdır (`.gitattributes` bunu zorunlu kılar).
+- `spark` servisi sürekli `Restarting` durumunda ve günlükte `Incomplete log file` ya da `checkpoints` hatası var: `docker compose rm -sf spark` ardından `docker compose up -d` (gerekirse `docker compose down -v`).
+- `kafka-init` hata verirse betik dosyalarının satır sonları LF olmalıdır (`.gitattributes`).
 - Git Bash'te `docker exec` yol hatası: komutun başına `MSYS_NO_PATHCONV=1` ekleyin.
 - Portlar (9092, 8123, 3000) başka bir programca kullanılıyorsa o programı kapatın.
 
-## Ekran goruntuleri
+## Kullanılan teknolojiler
 
-Grafana paneli (3 kavsagin anlik durumu, secili plan, kuyruk ve bekleme, kontrol degisiklikleri, gecikme):
+| Bileşen | Kullanım / Not | Lisans |
+|---|---|---|
+| OpenStreetMap (Overpass API) | Milli Egemenlik Caddesi yol geometrisi | ODbL |
+| SUMO / TraCI | Mikroskobik trafik simülasyonu (1.29) | EPL-2.0 |
+| Apache Kafka | Gerçek zamanlı veri akışı | Apache-2.0 |
+| Apache Spark (Structured Streaming) | 15 sn pencereli akış analizi | Apache-2.0 |
+| ClickHouse | Analitik / zaman serisi depolama | Apache-2.0 |
+| Grafana | Gerçek zamanlı panel | AGPL-3.0 |
+| Docker / Docker Compose | Servis orkestrasyonu | Apache-2.0 |
+| `kafka-python`, `PyYAML`, `matplotlib` | İstemciler, yapılandırma ve grafikler | Apache-2.0 / MIT / PSF |
 
-![Kavsaklar](docs/img/grafana_kavsaklar.png)
-![Kontrol degisiklikleri](docs/img/grafana_zaman_cizelgesi.png)
-![Gecikme](docs/img/grafana_gecikme.png)
