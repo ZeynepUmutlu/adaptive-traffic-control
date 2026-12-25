@@ -18,7 +18,7 @@ Kafka (trafik-ham, trafik-metrikleri, sinyal-komutlari, uygulanan-komutlar) ─�
 - Kontrol kararları Spark içinde verilmez: analiz (Spark) ve kontrol (karar servisi) ayrı servislerdir.
 - Komut, karar servisinden Kafka üzerinden `sim-runner` içindeki actuator bileşenine gider ve TraCI ile uygulanır.
 - Her mesaj zaman damgası taşır: `t0` üretim, `t1` Spark penceresi, `t2` karar, `t3` SUMO'da uygulama → uçtan uca gecikme = `t3 - t0`.
-- Rapor ve belgeler: [`docs/rapor.pdf`](docs/rapor.pdf) · Mimari çizimi: [`docs/img/mimari.png`](docs/img/mimari.png)
+- Mimari çizimi: <img src="docs/img/mimari.png" alt="Mimari çizimi" width="400">
 
 ## Gereksinimler
 
@@ -29,7 +29,7 @@ Kafka (trafik-ham, trafik-metrikleri, sinyal-komutlari, uygulanan-komutlar) ─�
 ## Kurulum ve çalıştırma
 
 ~~~bash
-git clone https://github.com/ZeynepUmutlu/adaptive-traffic-control.git
+git clone <repo-adresi>
 cd adaptive-traffic-control
 
 # Ayar dosyasını oluşturun (Windows PowerShell: Copy-Item .env.example .env)
@@ -171,7 +171,7 @@ clickhouse/     Tablo şemaları ve görünümler
 grafana/        Dashboard tanımları
 config/         topics.yaml, network.yaml, thresholds.yaml, experiment.yaml (grid/: ikinci ağ)
 experiments/    Deney koşturucu, analiz betikleri ve sonuçlar
-docs/           Rapor (rapor.pdf), sonuç tabloları ve görseller (img/)
+docs/           Sonuç tabloları ve görseller (img/)
 ~~~
 
 ## Sorun giderme
@@ -194,4 +194,3 @@ docs/           Rapor (rapor.pdf), sonuç tabloları ve görseller (img/)
 | Grafana | Gerçek zamanlı panel | AGPL-3.0 |
 | Docker / Docker Compose | Servis orkestrasyonu | Apache-2.0 |
 | `kafka-python`, `PyYAML`, `matplotlib` | İstemciler, yapılandırma ve grafikler | Apache-2.0 / MIT / PSF |
-
